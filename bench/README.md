@@ -1,6 +1,6 @@
 # Can Clickfork tell a restyle from a regression?
 
-Run this controlled experiment locally from the repository root. Start with the [main setup](../README.md#try-it-in-a-checkout).
+Run this controlled experiment locally from the repository root. Start with the [quick start](../README.md#quick-start).
 
 ```sh
 npm ci --prefix bench --ignore-scripts

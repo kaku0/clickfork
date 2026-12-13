@@ -1,83 +1,143 @@
-# Clickfork
+<p align="center">
+  <img src="assets/readme/banner.webp" width="100%" alt="Clickfork — Find the click your edit broke.">
+</p>
 
-**Find the click your last edit broke.** Give Clickfork a working local web app. It discovers short click paths, runs them again after your change, and shows where the results diverge.
+<p align="center">
+  <a href="#quick-start"><img src="assets/readme/node.svg" alt="Node.js 22 or newer"></a>
+  <a href="docs/guide.md#how-comparison-works"><img src="assets/readme/browser.svg" alt="Powered by Playwright"></a>
+  <a href="skills/clickfork/SKILL.md"><img src="assets/readme/skill.svg" alt="Agent Skills"></a>
+  <a href="LICENSE"><img src="assets/readme/license.svg" alt="MIT License"></a>
+</p>
 
-The shop below looks identical on page load. Click **Choose edition → Add to bag**. Only one bag fills up.
+<p align="center">
+  <strong>Clickfork replays the same clicks before and after a code change.</strong><br>
+  It runs your local app in Chromium and flags buttons, menus and links that stopped working.<br>
+  No test scripts to write. No API keys.
+</p>
 
-![Clickfork replays the same two clicks on both builds. The original shows a record in the bag. The edited build stays on the Add to bag button.](docs/demo.gif)
+<p align="center">
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="docs/guide.md">CLI guide</a> &nbsp;·&nbsp;
+  <a href="bench/README.md">Benchmarks</a>
+</p>
 
-That GIF came straight from Clickfork's **Save** button. Everything runs in a real Chromium browser. No model calls, account, extension or test script.
+<picture>
+  <source media="(max-width: 580px)" srcset="assets/readme/shop-mobile.gif">
+  <img src="assets/readme/shop.gif" width="100%" alt="Clickfork clicks Choose edition and Add to bag in both versions of a record shop. The original adds one record. The edited bag stays empty.">
+</picture>
 
-## Try it in a checkout
+<p align="center">
+  Both shops look identical until you click <strong>Add to bag</strong>. Only the original adds the record.
+</p>
 
-Use Node.js 22+ and npm. From this directory, run the following once.
+## Quick start
+
+With [Node.js 22+](https://nodejs.org/) and npm installed, run the included shop demo.
 
 ```sh
+git clone https://github.com/kaku0/clickfork.git
+cd clickfork
 npm ci
 npm run browser:install
 npm run demo
 ```
 
-Open the printed `file://` link or `.clickfork/demo/report.html`. The demo takes roughly 10 seconds on the development machine after setup. It runs two temporary local shop builds, checks for the two planted changes, and stops both servers. Its report still works offline. [Run from another project](docs/guide.md#run-from-another-project) using the checkout or a local npm package.
+Open the printed `file://` link or `.clickfork/demo/report.html`. The demo takes about 10 seconds after setup and leaves you with an offline report.
 
-**Use a disposable local app with test data.** Clickfork makes real clicks. It restricts browser requests and skips obvious risky actions. Even a GET can change data. [Read the boundaries](docs/guide.md#what-gets-clicked) before using it on a project.
+| Result | What the demo found |
+| --- | --- |
+| 🟢 Matched | **Choose edition** showed the same options in both builds. |
+| 🔴 Broken | **Add to bag** added a record before the edit and did nothing afterward. |
+| 🟠 Changed | **Delivery details** went from free shipping to $9. |
 
-## One running app, before and after
+Clickfork checks differences twice. A new price might be intentional. A button that stopped responding deserves a closer look.
 
-1. **Save the working behavior** while your dev server is running.
+## Check your app
 
-   ```sh
-   node dist/cli.js save localhost:3000
-   ```
+> [!IMPORTANT]
+> Use a disposable local build with test data. Clickfork makes real clicks. Even a GET request can change data. [See which actions it skips](docs/guide.md#what-gets-clicked).
 
-2. **Make your edit.** Let the app reload on the same port.
+Keep your dev server running. From the Clickfork checkout, **save the working version** before you or your coding agent make a change.
 
-3. **Check the saved paths.**
+```sh
+node dist/cli.js save localhost:3000
+```
 
-   ```sh
-   node dist/cli.js check
-   ```
+Once the edited app reloads, **check the same paths**.
 
-If both builds are running, do it in one command.
+```sh
+node dist/cli.js check
+```
+
+Clickfork discovers short paths through labelled controls, including buttons that appear after a click. It compares what each click does to the text, controls and URL. You can move a button or change its color without failing a check.
+
+<details>
+<summary><strong>Already running two builds?</strong></summary>
+
+Compare two local URLs in one command. This leaves your saved baseline intact.
 
 ```sh
 node dist/cli.js diff localhost:3000 localhost:3001
 ```
 
-`diff` leaves a saved baseline alone. Each comparison writes `report.html`, `report.md` and `report.json` under `.clickfork/`. Set `--out <dir>` to keep separate comparisons. Use the same output directory for subsequent commands.
+</details>
 
-## From finding to regression test
+<details>
+<summary><strong>Want to check one specific flow?</strong></summary>
 
-![The offline Clickfork viewer with two findings, a path player and before and after evidence.](docs/report.png)
-
-Click **Copy for agent** to get the steps, the observed result and a command to verify a fix. Or use a path ID from the terminal.
+Use the exact labels from the working build. Each `--step` adds one click.
 
 ```sh
-# Use the ID printed by your comparison
-node dist/cli.js replay 173c3c4a
-node dist/cli.js export 173c3c4a --format test > bag.spec.mjs
+node dist/cli.js diff localhost:3000 localhost:3001 \
+  --step "Choose edition" --step "Add to bag"
 ```
 
-Use `--out .clickfork/demo` with the demo’s IDs. The exported test uses `@playwright/test`. Review its assumptions before adding it to your suite. [Run the generated test against both shop builds](docs/guide.md#run-the-exported-test).
+For more control, try [scoping, mobile viewports and ignored regions](docs/guide.md#capture-settings).
 
-Want a small visual reproduction for an issue? **Save → GIF** exports just that path. **Save → PNG** captures its final comparison. Preview every frame for private data first.
+</details>
 
-The optional [agent skill](skills/clickfork/SKILL.md) supports a shell-based workflow across coding tools. Its input is a disposable local app. Its output is evidence that can be inspected without the original chat.
+## Turn a failure into a fix
 
-## What changes count?
+![Clickfork's offline report shows Add to bag stopped working, compares the two builds side by side and lists the missing confirmation.](docs/report.png)
 
-Clickfork compares **the effect of each click within each build**. A new header color or a rearranged toolbar can pass. A missing control, an inert button, a new exception or a changed total becomes a finding. Screenshots provide evidence for you to inspect. Pixels do not decide the verdict.
-
-| Result | Meaning |
+| You want to… | In the report |
 | --- | --- |
-| Broken | A repeatable failure such as a missing control, an error, or a previously effective click with no visible effect |
-| Changed | The result differs, possibly on purpose. Inspect the old and new effects |
-| Matched | The recorded effects were observed again |
-| Uncertain | Evidence was unstable, blocked, ambiguous or absent |
-| Skipped | An earlier failure prevented a meaningful check |
+| Reproduce the bug | Select a finding and press **Play path** to watch the recorded steps. |
+| Ask a coding agent to fix it | **Copy for agent** gives it the exact clicks, expected outcome and a command to verify the fix. |
+| Keep the bug from coming back | Open **Playwright test** to copy a draft regression test. Review it against both builds. |
+| Show a teammate | **Save** a [GIF of the path](docs/demo.gif) or a PNG of the final comparison. Check for private data before sharing. |
 
-Use repeated `--step` flags for a specific journey. Automatic exploration favors controls that appear or become enabled. It cannot cover arbitrary inputs, authentication, payment flows, canvas apps or every possible sequence. A match does not establish that the whole app works.
+<details>
+<summary><strong>Replay a finding or export a test from the terminal</strong></summary>
 
-**A real bug it caught.** In [an old W3C accordion example](https://github.com/w3c/aria-practices/issues/425), clicking a button's background worked while clicking its title failed. Our first run missed it. [The benchmark shows why, what changed and how to reproduce it.](bench/README.md#can-it-catch-a-real-historical-bug)
+Try the broken button from the demo. The replay starts a fresh copy of the shop and exits with code `1` when it reproduces the failure.
 
-[CLI and limitations](docs/guide.md) · [Benchmark](bench/README.md) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+```sh
+node dist/cli.js replay 173c3c4a --out .clickfork/demo
+node dist/cli.js export 173c3c4a --out .clickfork/demo --format test > bag.spec.mjs
+```
+
+For your own app, use the path ID and output directory from your comparison. [Run the exported test](docs/guide.md#run-the-exported-test) or [read the exit codes](docs/guide.md#exit-codes-and-ci).
+
+</details>
+
+### With a coding agent
+
+Give your agent the [Clickfork skill](skills/clickfork/SKILL.md) and [the path to the CLI](docs/guide.md#using-a-coding-agent). Try a request like this.
+
+> Before you change the layout, save the working shop on localhost:3000 with Clickfork. After the edit, replay the saved paths. Show me any changed interactions and rerun the failing path after you fix it.
+
+## What it can miss
+
+A match covers the paths Clickfork actually ran. Unstable or blocked actions are **uncertain**. If an earlier step breaks, dependent steps are **skipped**. Automatic discovery cannot cover sign-in, arbitrary text input, canvas interactions or every click sequence.
+
+One early version missed [a real accordion bug](https://github.com/w3c/aria-practices/issues/425). Clicking the button background worked, but clicking its title failed. Clickfork now aims at the visible label when it can identify one. [See the reproduction and benchmark results](bench/README.md#can-it-catch-a-real-historical-bug).
+
+---
+
+<p align="center">
+  <a href="docs/guide.md#run-from-another-project">Use in another project</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a> &nbsp;·&nbsp;
+  <a href="LICENSE">MIT license</a>
+</p>
