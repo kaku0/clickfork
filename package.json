@@ -1,0 +1,69 @@
+{
+  "name": "clickfork",
+  "version": "0.1.0",
+  "description": "Find the clicks that changed after a code edit. Explore a local app, replay it in Chromium and compare behavior.",
+  "type": "module",
+  "bin": {
+    "clickfork": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/card.js",
+    "assets",
+    "plugin.json",
+    ".claude-plugin",
+    "docs/demo.gif",
+    "docs/report.png",
+    "docs/guide.md",
+    "bench/README.md",
+    "bench/*.js",
+    "bench/*.jsx",
+    "bench/*.html",
+    "bench/*.mjs",
+    "bench/package*.json",
+    "test/helpers.mjs",
+    "examples",
+    "CONTRIBUTING.md",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "keywords": [
+    "playwright",
+    "regression-testing",
+    "coding-agents",
+    "browser",
+    "cli",
+    "differential-testing",
+    "agent-skills"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build-view.mjs",
+    "prepare": "npm run build",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "format:check": "prettier --check \"src/**/*.ts\" \"assets/*.css\" \"{scripts,examples,test,bench}/*.{mjs,js,jsx,html}\"",
+    "test": "npm run build && node --test --test-concurrency=1 --test-reporter=spec test/*.test.mjs",
+    "test:unit": "npm run build && node test/unit.test.mjs",
+    "benchmark": "npm run build && npm --prefix bench test",
+    "demo": "npm run build --silent && node dist/cli.js demo",
+    "example": "npm run build --silent && node examples/shop.mjs",
+    "browser:install": "playwright install chromium --only-shell"
+  },
+  "dependencies": {
+    "playwright": "1.66.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.20.5",
+    "esbuild": "0.28.2",
+    "gifenc": "1.0.3",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3"
+  }
+}

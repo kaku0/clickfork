@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "clickfork",
+  "version": "0.1.0",
+  "description": "Compare browser interactions before and after a local code change. Reproduce a changed click and export a Playwright test."
+}

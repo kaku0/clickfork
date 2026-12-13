@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/bundle.css" />
+  </head>
+  <body>
+    <main class="container py-4">
+      <h1>Reading room</h1>
+      <div class="accordion">
+        <button
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#panel"
+          aria-expanded="false"
+        >
+          Reading list
+        </button>
+        <div id="panel" class="collapse">
+          <section class="accordion-body">
+            <p>Staff picks</p>
+            <button class="btn btn-primary" id="sample">Sample chapter</button>
+            <p id="quote"></p>
+          </section>
+        </div>
+      </div>
+      <button class="btn btn-secondary" id="contact" data-bs-toggle="modal" data-bs-target="#info">
+        Opening hours
+      </button>
+      <div class="modal fade" aria-hidden="true" tabindex="-1" id="info">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-body">
+              <p>10 am – 6 pm</p>
+              <button class="btn" data-bs-dismiss="modal">Got it</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn" id="help">Assistance</button>
+      <p id="message"></p>
+    </main>
+    <script src="/bundle.js"></script>
+    <script>
+      const edited = location.pathname.includes("edited");
+      document.getElementById("help").onclick = () => {
+        if (edited) throw new Error("Missing help template");
+        document.getElementById("message").textContent = "Visit reception";
+      };
+      if (!edited)
+        document.getElementById("sample").onclick = () =>
+          (document.getElementById("quote").textContent = "Chapter One");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "clickfork-bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs",
+    "media": "node media.mjs",
+    "a11y": "node a11y.mjs"
+  },
+  "dependencies": {
+    "bootstrap": "5.3.9",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}

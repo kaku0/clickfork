@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clickfork"
+  short_description: "Find a changed click in two local app builds"
+  default_prompt: "Use $clickfork to compare the working local build with the edited build and show the first changed interaction."

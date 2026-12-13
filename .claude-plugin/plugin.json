@@ -1,0 +1,7 @@
+{
+  "name": "clickfork",
+  "author": { "name": "Clickfork contributors" },
+  "version": "0.1.0",
+  "description": "Compare browser interactions before and after a local code change. Reproduce a changed click and export a Playwright test.",
+  "license": "MIT"
+}

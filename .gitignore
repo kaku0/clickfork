@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.work/
+.local/
+/research/
+clickfork-test-*/
+.clickfork/
+coverage/
+playwright-report/
+test-results/
+*.tgz
+*.log
+.DS_Store
+.env
+.env.*
